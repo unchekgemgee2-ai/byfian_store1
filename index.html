@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ByFian Store | Premium</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #1e293b; overflow-x: hidden; }
+        .premium-card { background: white; border-radius: 1.5rem; border: 1px solid #f1f5f9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); transition: 0.2s; }
+        .hidden { display: none; }
+        .input-box { width: 100%; padding: 1rem; border-radius: 1.25rem; background: #f1f5f9; border: 2px solid transparent; outline: none; font-weight: 700; transition: 0.3s; }
+        .input-box:focus { border-color: #2563eb; background: white; }
+        
+        /* Notif Melayang Premium */
+        #fake-notif { 
+            position: fixed; bottom: 30px; left: -350px; 
+            background: white; padding: 12px 18px; border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15); 
+            display: flex; align-items: center; gap: 12px; z-index: 2000; 
+            transition: 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            border-left: 5px solid #2563eb;
+        }
+        #fake-notif.show { left: 15px; }
+
+        .success-badge { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 6px; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.5s ease forwards; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <div id="fake-notif">
+        <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-black text-sm shadow-inner">
+            <i class="fas fa-shopping-bag"></i>
+        </div>
+        <div>
+            <p id="notif-user" class="text-[11px] font-black text-slate-800 leading-none">User</p>
+            <p id="notif-item" class="text-[9px] text-slate-500 font-bold mt-1 uppercase tracking-tighter">Berhasil Membeli Paket</p>
+        </div>
+    </div>
+
+    <div id="registerScreen" class="fixed inset-0 z-[110] bg-white flex items-center justify-center px-6">
+        <div class="w-full max-w-sm space-y-4 text-center">
+            <div class="inline-block p-5 bg-blue-600 rounded-3xl shadow-xl mb-2 text-white"><i class="fas fa-user-plus text-3xl"></i></div>
+            <h1 class="text-2xl font-black italic uppercase text-slate-800">DAFTAR <span class="text-blue-600">STORE</span></h1>
+            <input type="text" id="regName" placeholder="Nama Lengkap" class="input-box">
+            <input type="number" id="regPhone" placeholder="Nomor WA (628...)" class="input-box">
+            <input type="password" id="regPass" placeholder="Password (Min. 5 Karakter)" class="input-box">
+            <button onclick="handleRegister()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase shadow-lg active:scale-95 transition-all">Buat Akun Sekarang</button>
+            <p class="text-[10px] font-bold text-slate-400">Sudah punya akun? <span onclick="showLogin()" class="text-blue-600 underline cursor-pointer">Login</span></p>
+        </div>
+    </div>
+
+    <div id="authScreen" class="fixed inset-0 z-[100] bg-white hidden flex items-center justify-center px-6">
+        <div class="w-full max-w-sm text-center">
+            <h1 class="text-2xl font-black italic uppercase text-slate-800 mb-6 tracking-tighter">MASUK <span class="text-blue-600">FIAN STORE</span></h1>
+            <div class="space-y-3">
+                <input type="number" id="loginPhone" placeholder="Nomor WA" class="input-box text-center">
+                <input type="password" id="loginPass" placeholder="Password" class="input-box text-center">
+            </div>
+            <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-black uppercase mt-6 shadow-lg active:scale-95 transition-all">Masuk Ke Dashboard</button>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b px-6 py-4 flex justify-between items-center">
+            <span class="font-black italic uppercase text-[12px]">BYFIAN <span class="text-blue-600">STORE</span></span>
+            <button onclick="logout()" class="text-red-500 font-black text-[9px] bg-red-50 px-3 py-1 rounded-lg uppercase tracking-widest">Logout</button>
+        </nav>
+
+        <div class="max-w-md mx-auto px-5 mt-6 space-y-6">
+            <div class="bg-blue-600 p-6 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-[9px] font-bold opacity-80 uppercase tracking-[0.2em]">Premium Member</p>
+                    <h2 id="userNameDisplay" class="text-3xl font-black uppercase italic tracking-tighter mt-1">USER</h2>
+                    <div class="flex items-center gap-2 mt-2">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <p class="text-[10px] font-bold opacity-70">SISTEM AKTIF 24 JAM</p>
+                    </div>
+                </div>
+                <i class="fas fa-bolt absolute -right-4 -bottom-4 text-9xl opacity-10 rotate-12"></i>
+            </div>
+
+            <div class="premium-card p-5">
+                <p class="text-[10px] font-black text-slate-800 uppercase mb-4 flex items-center gap-2">
+                    <i class="fas fa-shopping-cart text-blue-600"></i> Alur Order Paket
+                </p>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <p class="text-[8px] font-black text-blue-600 uppercase">Step 1</p>
+                        <p class="text-[9px] font-bold text-slate-500 leading-tight">Transfer ke Dana/Gopay/QRIS.</p>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                        <p class="text-[8px] font-black text-blue-600 uppercase">Step 2</p>
+                        <p class="text-[9px] font-bold text-slate-500 leading-tight">Klik beli & kirim bukti bayar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-card p-6 text-center border-2 border-blue-50">
+                <div onclick="copyNumber()" class="mb-4 bg-slate-900 p-4 rounded-2xl text-white cursor-pointer active:scale-95 transition-all">
+                    <p class="text-[15px] font-black tracking-widest">0895393598810</p>
+                    <p class="text-[8px] font-bold text-blue-400 uppercase tracking-widest mt-1 italic">DANA / GOPAY FIAN (KLIK SALIN)</p>
+                </div>
+                <img src="https://i.ibb.co.com/3wC1Zpm/qris.jpg" class="w-44 mx-auto rounded-2xl shadow-sm border p-1" onclick="zoomQR()">
+            </div>
+
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-widest flex justify-between px-1">
+                    <span>🔥 TRANSAKSI BERHASIL</span>
+                    <span class="text-green-500 animate-pulse">● LIVE</span>
+                </p>
+                <div id="historyContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="space-y-6 pb-24">
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase italic mb-3 tracking-widest">👝 MENU GB PANEL</p>
+                    <div id="panelList" class="space-y-2"></div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-slate-400 uppercase italic mb-3 tracking-widest">💼 MENU SPECIAL</p>
+                    <div id="specialList" class="space-y-2"></div>
+                </div>
+                <div class="premium-card p-4 bg-yellow-50 text-center border-yellow-100">
+                    <p class="text-[9px] font-black text-yellow-700 uppercase italic">📌 NOTE: PT 1K KECUALI MEMBER VIP TIDAK PT</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/6285199067415" class="fixed bottom-8 right-6 w-14 h-14 bg-green-500 rounded-full shadow-2xl flex items-center justify-center text-white z-[1000] animate-bounce">
+        <i class="fab fa-whatsapp text-3xl"></i>
+    </a>
+
+    <script>
+        const NO_ADMIN = "628219711269"; // Nomor Order
+        const NO_CHAT = "6285199067415"; // Nomor Bantuan
+
+        // DATABASE NAMA RAME
+        const buyers = ["Bagas Pratama", "Rizky Ramadhan", "Siti Aminah", "Genta Store", "Fauzan X", "Haikal Genz", "0812-3342-xxxx", "Aditya", "0895-1122-xxxx", "Dimas", "Zaki Panel", "Putra Jaya", "Bayu", "Rian", "Dewi S", "0857-9901-xxxx", "Arif GTR", "Eko Store", "Andre", "Fajar", "Irfan", "0821-4455-xxxx", "Lukman", "Dani", "Yusuf", "0813-2211-xxxx", "Raka", "Farel", "Budi", "Yoga", "Ahmad Store", "Putri", "0851-xxxx-6741"];
+
+        const gbItems = [
+            { n: "PANEL 1 GB", p: "1.000" }, { n: "PANEL 2 GB", p: "2.000" }, { n: "PANEL 3 GB", p: "3.000" }, { n: "PANEL 4 GB", p: "4.000" }, { n: "PANEL 5 GB", p: "5.000" }, { n: "PANEL 6 GB", p: "6.000" }, { n: "PANEL 7 GB", p: "7.000" }, { n: "PANEL 8 GB", p: "8.000" }, { n: "PANEL 9 GB", p: "9.000" }, { n: "PANEL 10 GB", p: "10.000" }
+        ];
+
+        const specialItems = [
+            { n: "💥 UNLI", p: "5.000" }, { n: "💥 SELLER PANEL", p: "2.000" }, { n: "💥 PARTNER", p: "3.000" }, { n: "💥 ADMIN PANEL", p: "5.000" }, { n: "💥 OWNER", p: "7.000" }, { n: "💥 CEO", p: "7.500" }, { n: "💥 DEV", p: "8.400" }, { n: "💥 MEMBER VIP", p: "15.000" }
+        ];
+
+        window.onload = () => { checkAuth(); };
+
+        function render() {
+            document.getElementById('panelList').innerHTML = gbItems.map(i => card(i.n, i.p)).join('');
+            document.getElementById('specialList').innerHTML = specialItems.map(i => card(i.n, i.p)).join('');
+        }
+
+        function card(n, p) {
+            return `<div class="premium-card p-4 flex justify-between items-center animate-fade">
+                <div class="font-black text-[11px] uppercase text-slate-700">${n} <span class="text-blue-600 ml-2">Rp ${p}</span></div>
+                <button onclick="buy('${n}','${p}')" class="bg-blue-600 text-white text-[9px] font-black px-5 py-2 rounded-xl shadow-md active:scale-90 transition-all">BELI</button>
+            </div>`;
+        }
+
+        function buy(item, price) {
+            const u = JSON.parse(localStorage.getItem('activeSession'));
+            const jam = new Date().getHours();
+            let salam = jam < 11 ? "Pagi" : jam < 15 ? "Siang" : jam < 18 ? "Sore" : "Malam";
+            const msg = `Halo Admin FIAN, Selamat ${salam}!\n\nSaya ${u.name} ingin membeli:\n📦 *PRODUK:* ${item}\n💰 *HARGA:* Rp ${price}\n🚀 *AMBIL DI:* ${NO_CHAT}\n\n*SAYA SUDAH TRANSFER, BERIKUT BUKTINYA:*`;
+            window.location.href = `https://wa.me/${NO_ADMIN}?text=${encodeURIComponent(msg)}`;
+        }
+
+        // FAKE NOTIFICATION ENGINE (RANDOM)
+        function startFakeNotif() {
+            function show() {
+                const name = buyers[Math.floor(Math.random() * buyers.length)];
+                const item = [...gbItems, ...specialItems][Math.floor(Math.random() * 15)].n;
+                document.getElementById('notif-user').innerText = name;
+                document.getElementById('notif-item').innerText = "Berhasil Membeli " + item;
+                const el = document.getElementById('fake-notif');
+                el.classList.add('show');
+                setTimeout(() => el.classList.remove('show'), 4000);
+                
+                // Random time antar notif (8-15 detik)
+                setTimeout(show, Math.floor(Math.random() * 7000) + 8000);
+            }
+            show();
+        }
+
+        // LIVE HISTORY ENGINE
+        function initHistory() {
+            const container = document.getElementById('historyContainer');
+            function addRow() {
+                const name = buyers[Math.floor(Math.random() * buyers.length)];
+                const item = [...gbItems, ...specialItems][Math.floor(Math.random() * 15)].n;
+                const row = document.createElement('div');
+                row.className = "premium-card p-3 flex justify-between items-center animate-fade";
+                row.innerHTML = `<div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-[10px] font-black">${name[0]}</div>
+                    <div><p class="text-[10px] font-black text-slate-800">${name}</p><p class="text-[8px] text-blue-600 font-bold uppercase">${item} SUCCESS</p></div>
+                </div><span class="success-badge">Berhasil</span>`;
+                container.prepend(row);
+                if(container.children.length > 5) container.lastChild.remove();
+            }
+            for(let i=0; i<3; i++) addRow();
+            setInterval(addRow, 60000); // Nambah tiap 1 menit
+        }
+
+        // AUTH & MEMORY SYSTEM
+        function handleRegister() {
+            const n = document.getElementById('regName').value, h = document.getElementById('regPhone').value, w = document.getElementById('regPass').value;
+            if(!n || !h || w.length < 5) return Swal.fire('Error', 'Data kurang / Pass min 5 char', 'error');
+            localStorage.setItem('userdb_'+h, JSON.stringify({name:n, phone:h, pass:w}));
+            Swal.fire('Sukses', 'Akun dibuat, silakan login', 'success'); showLogin();
+        }
+
+        function handleLogin() {
+            const h = document.getElementById('loginPhone').value, w = document.getElementById('loginPass').value;
+            const stored = localStorage.getItem('userdb_'+h);
+            if(stored) {
+                const u = JSON.parse(stored);
+                if(u.pass === w) {
+                    localStorage.setItem('isLogged', 'true');
+                    localStorage.setItem('activeSession', JSON.stringify(u));
+                    location.reload();
+                } else { Swal.fire('Gagal', 'Password Salah', 'error'); }
+            } else { Swal.fire('Gagal', 'Nomor tidak terdaftar', 'error'); }
+        }
+
+        function checkAuth() {
+            const logged = localStorage.getItem('isLogged'), data = localStorage.getItem('activeSession');
+            if(logged === 'true' && data) {
+                const u = JSON.parse(data);
+                document.getElementById('registerScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('userNameDisplay').innerText = u.name;
+                render(); startFakeNotif(); initHistory();
+            } else { document.getElementById('registerScreen').classList.remove('hidden'); }
+        }
+
+        function copyNumber() { navigator.clipboard.writeText("0895393598810"); Swal.fire({ icon: 'success', title: 'Nomor Tersalin!', showConfirmButton: false, timer: 1000 }); }
+        function logout() { localStorage.removeItem('isLogged'); location.reload(); }
+        function showLogin() { document.getElementById('registerScreen').classList.add('hidden'); document.getElementById('authScreen').classList.remove('hidden'); }
+        function zoomQR() { Swal.fire({ imageUrl: "https://i.ibb.co.com/3wC1Zpm/qris.jpg", showConfirmButton: false }); }
+    </script>
+</body>
+      </html>
+                  
